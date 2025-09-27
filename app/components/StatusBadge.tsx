@@ -9,18 +9,18 @@ export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
   const getStatusClass = () => {
     switch (status) {
       case 'live':
-        return 'status-live';
+        return 'bg-success text-white';
       case 'ended':
-        return 'status-ended';
+        return 'bg-error text-white';
       case 'verified':
-        return 'status-verified';
+        return 'bg-primary text-white';
       default:
-        return 'status-verified';
+        return 'bg-primary text-white';
     }
   };
 
   return (
-    <span className={`${getStatusClass()} ${className}`}>
+    <span className={`inline-flex items-center px-2 py-1 text-xs font-semibold rounded-sm ${getStatusClass()} ${className}`}>
       {status.toUpperCase()}
     </span>
   );

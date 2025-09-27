@@ -8,7 +8,8 @@ import { Button } from './components/Button';
 import { NotificationBanner } from './components/NotificationBanner';
 import { Draw, DrawFormData } from '@/lib/types';
 import { generateDrawId, gweiToWei } from '@/lib/utils';
-import { Plus, Trophy, Shield, Zap } from 'lucide-react';
+import { useWeb3, useDrawEngine, useCryptoDrawNFT } from '@/lib/hooks/useWeb3';
+import { Plus, Trophy, Shield, Zap, Wallet } from 'lucide-react';
 
 export default function HomePage() {
   const [currentView, setCurrentView] = useState<'home' | 'draws' | 'create'>('home');
@@ -19,84 +20,101 @@ export default function HomePage() {
     message: string;
   } | null>(null);
 
-  // Mock data for demonstration
+  // Web3 hooks
+  const { address, isConnected, isConnecting, connect, switchToBase } = useWeb3();
+  const { createDraw: createDrawContract, getActiveDrawIds, getDraw } = useDrawEngine();
+  const { registerIP } = useCryptoDrawNFT();
+
+  // Load draws from blockchain
   useEffect(() => {
-    const mockDraws: Draw[] = [
-      {
-        drawId: 'draw_1',
-        creatorAddress: '0x1234567890123456789012345678901234567890',
-        creatorHandle: 'cryptoartist',
-        prizeName: 'Cyber Punk NFT Collection',
-        prizeDescription: 'Exclusive digital art piece from the Cyber Punk series. Hand-crafted pixel art with unique traits.',
-        imageUrl: '/api/placeholder/400/400',
-        entryFeeWei: gweiToWei(1),
-        maxEntries: 100,
-        startTime: Date.now() - 3600000, // 1 hour ago
-        endTime: Date.now() + 86400000, // 24 hours from now
-        status: 'active',
-        participants: [
-          {
-            participantId: 'p1',
-            drawId: 'draw_1',
-            participantAddress: '0xabcd...',
-            registrationTime: Date.now() - 1800000,
-            entryTxHash: '0x123...'
+    const loadDraws = async () => {
+      if (!isConnected) return;
+
+      try {
+        const activeDrawIds = await getActiveDrawIds();
+        const drawsData: Draw[] = [];
+
+        for (const drawId of activeDrawIds) {
+          try {
+            const draw = await getDraw(drawId);
+            drawsData.push(draw);
+          } catch (error) {
+            console.error(`Failed to load draw ${drawId}:`, error);
           }
-        ]
-      },
-      {
-        drawId: 'draw_2',
-        creatorAddress: '0x0987654321098765432109876543210987654321',
-        creatorHandle: 'neondesigner',
-        prizeName: 'Holographic Logo Design',
-        prizeDescription: 'Custom holographic logo design for your brand. Includes source files and commercial rights.',
-        imageUrl: '/api/placeholder/400/400',
-        entryFeeWei: gweiToWei(2),
-        maxEntries: 50,
-        startTime: Date.now() - 7200000, // 2 hours ago
-        endTime: Date.now() - 3600000, // Ended 1 hour ago
-        status: 'completed',
-        winnerAddress: '0x5555555555555555555555555555555555555555',
-        participants: Array.from({ length: 50 }, (_, i) => ({
-          participantId: `p${i + 2}`,
-          drawId: 'draw_2',
-          participantAddress: `0x${i.toString().padStart(40, '0')}`,
-          registrationTime: Date.now() - (7200000 - i * 1000),
-          entryTxHash: `0x${i.toString().padStart(64, '0')}`
-        }))
+        }
+
+        setDraws(drawsData);
+      } catch (error) {
+        console.error('Failed to load draws:', error);
+        // Fallback to mock data if contracts not deployed
+        setDraws([]);
       }
-    ];
-    setDraws(mockDraws);
-  }, []);
+    };
+
+    loadDraws();
+  }, [isConnected, getActiveDrawIds, getDraw]);
 
   const handleCreateDraw = async (formData: DrawFormData) => {
+    if (!isConnected) {
+      setNotification({
+        variant: 'error',
+        message: 'Please connect your wallet first.'
+      });
+      return;
+    }
+
     setLoading(true);
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      const newDraw: Draw = {
-        drawId: generateDrawId(),
-        creatorAddress: '0x1234567890123456789012345678901234567890', // Mock address
-        creatorHandle: 'you',
-        prizeName: formData.prizeName,
-        prizeDescription: formData.prizeDescription,
-        imageUrl: formData.imageFile ? URL.createObjectURL(formData.imageFile) : '/api/placeholder/400/400',
-        entryFeeWei: gweiToWei(formData.entryFeeGwei),
-        maxEntries: formData.maxEntries,
-        startTime: Date.now(),
-        endTime: Date.now() + (formData.durationHours * 3600000),
-        status: 'active',
-        participants: []
-      };
+      // First, register IP as NFT if image is provided
+      let nftTokenId: string | undefined;
+      if (formData.imageFile) {
+        // Upload image to IPFS (mock for now)
+        const imageUrl = URL.createObjectURL(formData.imageFile); // In production, upload to IPFS
 
-      setDraws(prev => [newDraw, ...prev]);
+        // Create metadata URI (mock)
+        const metadataURI = `ipfs://mock-metadata-${Date.now()}`;
+
+        // Register IP as NFT
+        nftTokenId = await registerIP(
+          formData.prizeName,
+          formData.prizeDescription,
+          imageUrl,
+          metadataURI
+        );
+      }
+
+      // Create the draw
+      const entryFeeWei = gweiToWei(formData.entryFeeGwei);
+      const drawId = await createDrawContract(
+        formData.prizeName,
+        formData.prizeDescription,
+        entryFeeWei,
+        formData.maxEntries,
+        formData.durationHours,
+        undefined, // NFT contract address (will be set after deployment)
+        nftTokenId
+      );
+
+      // Reload draws
+      const activeDrawIds = await getActiveDrawIds();
+      const drawsData: Draw[] = [];
+      for (const id of activeDrawIds) {
+        try {
+          const draw = await getDraw(id);
+          drawsData.push(draw);
+        } catch (error) {
+          console.error(`Failed to load draw ${id}:`, error);
+        }
+      }
+      setDraws(drawsData);
+
       setCurrentView('draws');
       setNotification({
         variant: 'success',
-        message: 'Draw created successfully! Your IP has been registered as an NFT.'
+        message: `Draw created successfully! ${nftTokenId ? 'Your IP has been registered as an NFT.' : ''}`
       });
     } catch (error) {
+      console.error('Failed to create draw:', error);
       setNotification({
         variant: 'error',
         message: 'Failed to create draw. Please try again.'
@@ -135,62 +153,78 @@ export default function HomePage() {
       <div className="text-center space-y-4">
         <div className="flex justify-center space-x-6 mb-6">
           <div className="flex flex-col items-center">
-            <Shield className="w-8 h-8 text-accent mb-2" />
-            <span className="text-xs text-secondary">Verified</span>
+            <Shield className="w-8 h-8 text-primary mb-2" />
+            <span className="text-caption text-text-secondary">Verified</span>
           </div>
           <div className="flex flex-col items-center">
-            <Trophy className="w-8 h-8 text-accent mb-2" />
-            <span className="text-xs text-secondary">Fair</span>
+            <Trophy className="w-8 h-8 text-primary mb-2" />
+            <span className="text-caption text-text-secondary">Fair</span>
           </div>
           <div className="flex flex-col items-center">
-            <Zap className="w-8 h-8 text-accent mb-2" />
-            <span className="text-xs text-secondary">Fast</span>
+            <Zap className="w-8 h-8 text-primary mb-2" />
+            <span className="text-caption text-text-secondary">Fast</span>
           </div>
         </div>
-        
-        <p className="text-sm text-secondary leading-relaxed">
-          Create blockchain-verified draws for your digital creations. 
+
+        <p className="text-body text-text-secondary leading-relaxed">
+          Create blockchain-verified draws for your digital creations.
           Every entry is recorded on-chain, ensuring complete transparency and fairness.
         </p>
       </div>
 
       <div className="space-y-3">
-        <Button
-          onClick={() => setCurrentView('draws')}
-          className="w-full"
-        >
-          <Trophy className="w-4 h-4 mr-2" />
-          VIEW ACTIVE DRAWS
-        </Button>
-        
-        <Button
-          variant="secondary"
-          onClick={() => setCurrentView('create')}
-          className="w-full"
-        >
-          <Plus className="w-4 h-4 mr-2" />
-          CREATE NEW DRAW
-        </Button>
+        {!isConnected ? (
+          <Button
+            onClick={connect}
+            disabled={isConnecting}
+            className="w-full"
+          >
+            <Wallet className="w-4 h-4 mr-2" />
+            {isConnecting ? 'CONNECTING...' : 'CONNECT WALLET'}
+          </Button>
+        ) : (
+          <>
+            <div className="text-center text-caption text-text-secondary">
+              Connected: {address.slice(0, 6)}...{address.slice(-4)}
+            </div>
+            <Button
+              onClick={() => setCurrentView('draws')}
+              className="w-full"
+            >
+              <Trophy className="w-4 h-4 mr-2" />
+              VIEW ACTIVE DRAWS
+            </Button>
+
+            <Button
+              variant="secondary"
+              onClick={() => setCurrentView('create')}
+              className="w-full"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              CREATE NEW DRAW
+            </Button>
+          </>
+        )}
       </div>
 
-      <div className="cyber-border bg-surface bg-opacity-50 p-4 text-center">
-        <p className="text-xs text-secondary mb-2">PLATFORM STATS</p>
+      <div className="bg-card border border-border rounded-lg p-4 text-center">
+        <p className="text-caption text-text-secondary mb-2 font-semibold">PLATFORM STATS</p>
         <div className="grid grid-cols-3 gap-4 text-center">
           <div>
-            <p className="text-lg font-bold text-accent">{draws.length}</p>
-            <p className="text-xs text-secondary">Total Draws</p>
+            <p className="text-heading font-bold text-primary">{draws.length}</p>
+            <p className="text-caption text-text-secondary">Total Draws</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-accent">
+            <p className="text-heading font-bold text-primary">
               {draws.reduce((sum, draw) => sum + draw.participants.length, 0)}
             </p>
-            <p className="text-xs text-secondary">Participants</p>
+            <p className="text-caption text-text-secondary">Participants</p>
           </div>
           <div>
-            <p className="text-lg font-bold text-accent">
+            <p className="text-heading font-bold text-primary">
               {draws.filter(d => d.status === 'completed').length}
             </p>
-            <p className="text-xs text-secondary">Completed</p>
+            <p className="text-caption text-text-secondary">Completed</p>
           </div>
         </div>
       </div>
@@ -200,7 +234,7 @@ export default function HomePage() {
   const renderDrawsView = () => (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-lg font-bold text-accent">ACTIVE DRAWS</h2>
+        <h2 className="text-heading font-bold text-primary">ACTIVE DRAWS</h2>
         <Button
           size="sm"
           onClick={() => setCurrentView('create')}
@@ -219,7 +253,7 @@ export default function HomePage() {
 
       {draws.filter(d => d.status === 'completed').length > 0 && (
         <>
-          <h3 className="text-md font-bold text-secondary mt-8 mb-4">COMPLETED DRAWS</h3>
+          <h3 className="text-heading font-bold text-text-primary mt-8 mb-4">COMPLETED DRAWS</h3>
           <DrawList
             draws={draws.filter(d => d.status === 'completed')}
             onViewDetails={handleViewDetails}

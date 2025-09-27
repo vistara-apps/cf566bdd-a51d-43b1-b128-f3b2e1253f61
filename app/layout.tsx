@@ -30,7 +30,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <Providers>
-            <div className="min-h-screen bg-bg">
+            <div className="min-h-screen bg-bg text-text-primary">
               {children}
             </div>
           </Providers>

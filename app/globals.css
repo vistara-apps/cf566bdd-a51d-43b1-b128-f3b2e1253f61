@@ -3,18 +3,20 @@
 @tailwind utilities;
 
 :root {
-  /* Cyberpunk Gaming Theme */
-  --color-bg: #0a0a0f;
-  --color-fg: #e0e0e0;
-  --color-accent: #00ff41;
-  --color-surface: #1a1a2e;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #b0b0b0;
-  --color-primary: #8b5cf6;
-  --color-secondary: #06b6d4;
-  --color-success: #00ff41;
-  --color-warning: #fbbf24;
-  --color-error: #ef4444;
+  /* CryptoDraw Verified Design System */
+  --primary: hsl(240, 80%, 55%);
+  --accent: hsl(20, 90%, 60%);
+  --bg: hsl(230, 20%, 15%);
+  --surface: hsl(230, 20%, 20%);
+  --text-primary: hsl(0, 0%, 90%);
+  --text-secondary: hsl(0, 0%, 70%);
+  --success: hsl(120, 60%, 50%);
+  --warning: hsl(45, 90%, 60%);
+  --error: hsl(0, 75%, 60%);
+  --border: hsl(230, 20%, 25%);
+  --card: hsl(230, 20%, 18%);
+  --muted: hsl(230, 15%, 25%);
+  --muted-foreground: hsl(0, 0%, 60%);
 }
 
 [data-theme="celo"] {
@@ -79,11 +81,10 @@
   }
   
   body {
-    @apply bg-bg text-fg font-mono;
-    background-image: 
-      radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 20%, rgba(0, 255, 65, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+    @apply bg-slate-900 text-slate-100;
+    background: hsl(230, 20%, 15%);
+    color: hsl(0, 0%, 90%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     min-height: 100vh;
   }
 }
