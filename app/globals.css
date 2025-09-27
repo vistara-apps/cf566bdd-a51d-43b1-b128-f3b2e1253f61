@@ -1,0 +1,170 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Cyberpunk Gaming Theme */
+  --color-bg: #0a0a0f;
+  --color-fg: #e0e0e0;
+  --color-accent: #00ff41;
+  --color-surface: #1a1a2e;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #b0b0b0;
+  --color-primary: #8b5cf6;
+  --color-secondary: #06b6d4;
+  --color-success: #00ff41;
+  --color-warning: #fbbf24;
+  --color-error: #ef4444;
+}
+
+[data-theme="celo"] {
+  --color-bg: #000000;
+  --color-fg: #ffffff;
+  --color-accent: #fbcc5c;
+  --color-surface: #1a1a1a;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #cccccc;
+  --color-primary: #fbcc5c;
+  --color-secondary: #35d07f;
+  --color-success: #35d07f;
+  --color-warning: #fbbf24;
+  --color-error: #ef4444;
+}
+
+[data-theme="solana"] {
+  --color-bg: #1a0d2e;
+  --color-fg: #ffffff;
+  --color-accent: #9945ff;
+  --color-surface: #2a1a4a;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #c9a9dd;
+  --color-primary: #9945ff;
+  --color-secondary: #14f195;
+  --color-success: #14f195;
+  --color-warning: #fbbf24;
+  --color-error: #ef4444;
+}
+
+[data-theme="base"] {
+  --color-bg: #0052ff;
+  --color-fg: #ffffff;
+  --color-accent: #0052ff;
+  --color-surface: #1a4fff;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #b3d1ff;
+  --color-primary: #0052ff;
+  --color-secondary: #00d4aa;
+  --color-success: #00d4aa;
+  --color-warning: #fbbf24;
+  --color-error: #ef4444;
+}
+
+[data-theme="coinbase"] {
+  --color-bg: #0d1421;
+  --color-fg: #ffffff;
+  --color-accent: #0052ff;
+  --color-surface: #1e293b;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #94a3b8;
+  --color-primary: #0052ff;
+  --color-secondary: #00d4aa;
+  --color-success: #00d4aa;
+  --color-warning: #fbbf24;
+  --color-error: #ef4444;
+}
+
+@layer base {
+  * {
+    @apply border-gray-800;
+  }
+  
+  body {
+    @apply bg-bg text-fg font-mono;
+    background-image: 
+      radial-gradient(circle at 20% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(0, 255, 65, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 40% 40%, rgba(6, 182, 212, 0.05) 0%, transparent 50%);
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .cyber-border {
+    position: relative;
+    border: 2px solid var(--color-accent);
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  }
+  
+  .cyber-border::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, var(--color-accent), transparent, var(--color-accent));
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    z-index: -1;
+    opacity: 0.3;
+  }
+  
+  .neon-glow {
+    box-shadow: 
+      0 0 5px var(--color-accent),
+      0 0 10px var(--color-accent),
+      0 0 15px var(--color-accent);
+  }
+  
+  .glass-card {
+    background: rgba(26, 26, 46, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .btn-cyber {
+    @apply cyber-border bg-surface text-accent font-bold py-3 px-6 transition-all duration-200 hover:bg-accent hover:text-bg hover:shadow-lg;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .btn-cyber:hover {
+    @apply neon-glow;
+  }
+  
+  .status-live {
+    @apply bg-success text-bg px-2 py-1 text-xs font-bold uppercase tracking-wide;
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 5px 100%);
+  }
+  
+  .status-ended {
+    @apply bg-error text-white px-2 py-1 text-xs font-bold uppercase tracking-wide;
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 5px 100%);
+  }
+  
+  .status-verified {
+    @apply bg-primary text-white px-2 py-1 text-xs font-bold uppercase tracking-wide;
+    clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 100%, 5px 100%);
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 10px var(--color-accent);
+  }
+  
+  .animate-scan {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .animate-scan::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+    animation: cyber-scan 3s linear infinite;
+  }
+}
