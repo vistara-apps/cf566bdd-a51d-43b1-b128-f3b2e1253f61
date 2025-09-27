@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "CryptoDraw Verified",
+    "subtitle": "Built with Zara",
+    "description": "CryptoDraw Verified is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://cf566bdda51d43b1b128f3b2e1253f61-q8kf.vercel.app",
+    "splashImageUrl": "https://cf566bdda51d43b1b128f3b2e1253f61-q8kf.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://cf566bdda51d43b1b128f3b2e1253f61-q8kf.vercel.app/image.png",
+    "tagline": "CryptoDraw Verified",
+    "screenshotUrls": [
+      "https://cf566bdda51d43b1b128f3b2e1253f61-q8kf.vercel.app/screenshot.png",
+      "https://cf566bdda51d43b1b128f3b2e1253f61-q8kf.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://cf566bdda51d43b1b128f3b2e1253f61-q8kf.vercel.app/api/webhook"
+  }
+}
