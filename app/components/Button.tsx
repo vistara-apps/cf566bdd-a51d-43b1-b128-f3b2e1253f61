@@ -13,27 +13,27 @@ interface ButtonProps {
   type?: 'button' | 'submit' | 'reset';
 }
 
-export function Button({ 
-  variant = 'primary', 
-  size = 'md', 
+export function Button({
+  variant = 'primary',
+  size = 'md',
   disabled = false,
   onClick,
   children,
   className = '',
   type = 'button'
 }: ButtonProps) {
-  const baseClasses = 'btn-cyber font-bold uppercase tracking-wide transition-all duration-200';
-  
+  const baseClasses = 'font-semibold rounded-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-bg disabled:opacity-50 disabled:cursor-not-allowed';
+
   const variantClasses = {
-    primary: 'bg-accent text-bg hover:neon-glow',
-    secondary: 'bg-transparent border-secondary text-secondary hover:bg-secondary hover:text-bg',
-    disabled: 'bg-gray-600 text-gray-400 cursor-not-allowed border-gray-600',
+    primary: 'bg-primary text-white hover:bg-primary/90 shadow-lg',
+    secondary: 'bg-surface border border-border text-text-primary hover:bg-surface/80',
+    disabled: 'bg-muted text-muted-foreground cursor-not-allowed',
   };
 
   const sizeClasses = {
-    sm: 'px-3 py-2 text-xs',
-    md: 'px-6 py-3 text-sm',
-    lg: 'px-8 py-4 text-base',
+    sm: 'px-3 py-2 text-sm',
+    md: 'px-4 py-3 text-base',
+    lg: 'px-6 py-4 text-lg',
   };
 
   return (

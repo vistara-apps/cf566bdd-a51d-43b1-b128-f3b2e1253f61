@@ -28,13 +28,13 @@ export function NotificationBanner({
   const getVariantClasses = () => {
     switch (variant) {
       case 'success':
-        return 'bg-success bg-opacity-20 border-success text-success';
+        return 'bg-success/20 border border-success/30 text-success';
       case 'error':
-        return 'bg-error bg-opacity-20 border-error text-error';
+        return 'bg-error/20 border border-error/30 text-error';
       case 'info':
-        return 'bg-secondary bg-opacity-20 border-secondary text-secondary';
+        return 'bg-primary/20 border border-primary/30 text-primary';
       default:
-        return 'bg-secondary bg-opacity-20 border-secondary text-secondary';
+        return 'bg-primary/20 border border-primary/30 text-primary';
     }
   };
 
@@ -52,9 +52,9 @@ export function NotificationBanner({
   };
 
   return (
-    <div className={`cyber-border p-4 flex items-center gap-3 ${getVariantClasses()} ${className}`}>
+    <div className={`rounded-md p-4 flex items-center gap-3 ${getVariantClasses()} ${className}`}>
       {getIcon()}
-      <p className="flex-1 text-sm font-medium">{message}</p>
+      <p className="flex-1 text-body font-medium">{message}</p>
       {onClose && (
         <button
           onClick={handleClose}
